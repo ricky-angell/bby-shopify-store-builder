@@ -39,6 +39,7 @@
       sections: DEFAULT_ORDER.map(function (s) { return { key: s[0], on: s[1] }; }),
       pages: { about: true, contact: true, faq: true, shipping: true, returns: true },
       ai: null,
+      sent: {},
       updated: null
     };
   }
@@ -95,6 +96,7 @@
       sections: b.sections,
       pages: Object.assign({}, b.pages, d.pages || {}),
       ai: d.ai && typeof d.ai === 'object' ? d.ai : null,
+      sent: d.sent && typeof d.sent === 'object' && !Array.isArray(d.sent) ? d.sent : {},
       updated: d.updated || null
     };
     if (Array.isArray(d.sections)) {
@@ -115,6 +117,13 @@
       catch (e) { storageOK = false; setSaveState('Not saved here — use "Download project file"'); }
     }, 300);
   }
+  function flushSave() {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { storageOK = false; }
+  }
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSave(); });
   function setSaveState(t) { $('saveState').textContent = t; }
 
   // ---------- helpers ----------
@@ -122,6 +131,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function t(s) { return String(s == null ? '' : s).trim(); }
   function or(v, ph) { v = t(v); return v ? v : '[' + ph + ']'; }
+  function dot(s) { s = t(s); return /[.!?]$/.test(s) ? s : s + '.'; }
   function cap(s) { s = t(s); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function lines(s) { return t(s).split(/\n+/).map(t).filter(Boolean); }
   function handle(s) { return t(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'untitled'; }
@@ -204,25 +214,25 @@
     friendly: {
       hero: function (s) { return { h: cap(or(s.what, 'what you sell')) + ' for ' + or(s.audience, 'your shoppers'), sub: t(s.tagline) || 'Made with love for ' + or(s.audience, 'your shoppers') + '. Find something that feels like you.', btn: 'Shop now' }; },
       colIntro: function (c, s) { return 'Browse our ' + t(c.name) + (t(c.notes) ? ': ' + t(c.notes) : '') + '. Picked with ' + or(s.audience, 'our shoppers') + ' in mind.'; },
-      prodIntro: function (p) { return 'Meet the ' + t(p.name) + (t(p.desc) ? ': ' + t(p.desc) + '.' : '. [One sentence on what it is and who it is for.]'); },
+      prodIntro: function (p) { return 'Meet the ' + t(p.name) + (t(p.desc) ? ': ' + dot(t(p.desc)) : '. [One sentence on what it is and who it is for.]'); },
       love: 'Why you\'ll love it', promise: 'Thanks for shopping small', news: { h: 'Join the list', p: 'Be the first to hear about new designs and sales. No spam, ever.' }
     },
     bold: {
       hero: function (s) { return { h: cap(or(s.what, 'what you sell')) + '. Built for ' + or(s.audience, 'your shoppers') + '.', sub: t(s.tagline) || 'No filler. Just the good stuff.', btn: 'Shop the collection' }; },
       colIntro: function (c, s) { return t(c.name) + (t(c.notes) ? ': ' + t(c.notes) : '') + '. Made for ' + or(s.audience, 'our shoppers') + '.'; },
-      prodIntro: function (p) { return t(p.name) + (t(p.desc) ? ': ' + t(p.desc) + '.' : '. [One sentence on what it is and who it is for.]'); },
+      prodIntro: function (p) { return t(p.name) + (t(p.desc) ? ': ' + dot(t(p.desc)) : '. [One sentence on what it is and who it is for.]'); },
       love: 'Why it stands out', promise: 'We stand behind what we sell', news: { h: 'Get first dibs', p: 'New drops and sales go to the list first.' }
     },
     premium: {
       hero: function (s) { return { h: 'Thoughtfully made ' + or(s.what, 'what you sell'), sub: t(s.tagline) || 'Designed for ' + or(s.audience, 'your shoppers') + '.', btn: 'Explore the collection' }; },
       colIntro: function (c, s) { return 'Our ' + t(c.name) + ' collection' + (t(c.notes) ? ': ' + t(c.notes) : '') + '. Chosen for ' + or(s.audience, 'our customers') + '.'; },
-      prodIntro: function (p) { return 'The ' + t(p.name) + (t(p.desc) ? ': ' + t(p.desc) + '.' : '. [One sentence on what it is and who it is for.]'); },
+      prodIntro: function (p) { return 'The ' + t(p.name) + (t(p.desc) ? ': ' + dot(t(p.desc)) : '. [One sentence on what it is and who it is for.]'); },
       love: 'The details', promise: 'Made with care', news: { h: 'Stay in touch', p: 'Occasional letters about new pieces and private sales.' }
     },
     playful: {
       hero: function (s) { return { h: 'Hey ' + or(s.audience, 'friend') + ', this one\'s for you!', sub: t(s.tagline) || cap(or(s.what, 'what you sell')) + ' you\'ll actually want to show off.', btn: 'Let\'s go shopping' }; },
       colIntro: function (c, s) { return 'Welcome to ' + t(c.name) + '! ' + (t(c.notes) ? cap(t(c.notes)) + '. ' : '') + 'Made for ' + or(s.audience, 'awesome people like you') + '.'; },
-      prodIntro: function (p) { return 'Say hello to the ' + t(p.name) + '! ' + (t(p.desc) ? cap(t(p.desc)) + '.' : '[One sentence on what it is and who it is for.]'); },
+      prodIntro: function (p) { return 'Say hello to the ' + t(p.name) + '! ' + (t(p.desc) ? dot(cap(t(p.desc))) : '[One sentence on what it is and who it is for.]'); },
       love: 'Why it\'s a must-have', promise: 'Good vibes, real people', news: { h: 'Get the fun stuff first', p: 'New designs, sneak peeks and sales. Straight to your inbox.' }
     }
   };
@@ -388,6 +398,7 @@
       'Online Store → Themes → Customize. Set your colors, then add the homepage sections in the order shown.',
       'Preview your store on a phone and on a computer. Fix every [bracket] before you open the store.'
     ];
+    bp.steps.splice(0, 0, 'Optional shortcut: step 8 writes @Shopify messages so ChatGPT can add your products and collections as drafts. You still check everything in Shopify.');
     return bp;
   }
 
@@ -434,7 +445,7 @@
   var current = 1;
   function goto(n) {
     current = n;
-    for (var i = 1; i <= 7; i++) $('panel-' + i).classList.toggle('hide', i !== n);
+    for (var i = 1; i <= 8; i++) $('panel-' + i).classList.toggle('hide', i !== n);
     renderSteps();
     if (n === 2) renderProducts();
     if (n === 3) renderCollections();
@@ -442,12 +453,13 @@
     if (n === 5) { renderSections(); renderPreview(); }
     if (n === 6) renderBlueprint();
     if (n === 7) renderAI();
+    if (n === 8) renderShopify();
     try { window.scrollTo({ top: $('steps').offsetTop - 8, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
   function renderSteps() {
-    var names = ['Your store', 'Products', 'Collections', 'Brand colors', 'Sections & pages', 'Blueprint', 'AI helper (optional)'];
+    var names = ['Your store', 'Products', 'Collections', 'Brand colors', 'Sections & pages', 'Blueprint', 'AI helper (optional)', 'Send to Shopify (optional)'];
     $('steps').innerHTML = names.map(function (n, i) {
-      return '<button type="button" data-go="' + (i + 1) + '" class="' + (current === i + 1 ? 'on' : '') + (i === 6 ? ' optional' : '') + '"><span class="n">' + (i + 1) + '</span>' + n + '</button>';
+      return '<button type="button" data-go="' + (i + 1) + '" class="' + (current === i + 1 ? 'on' : '') + (i >= 6 ? ' optional' : '') + '"><span class="n">' + (i + 1) + '</span>' + n + '</button>';
     }).join('');
   }
 
@@ -608,6 +620,11 @@
     }
     sect('Menus', bp.nav); sect('Homepage sections (top to bottom)', bp.home); sect('Collections', bp.collections);
     sect('Product descriptions', bp.products); sect('Pages and policies', bp.pages); sect('Colors', bp.colors);
+    var sm = shopifyMessages();
+    if (sm.length) {
+      out.push('## Optional: @Shopify messages for ChatGPT\nConnect the Shopify plugin for ChatGPT (chatgpt.com/plugins/shopify) to the store you are building, then send these one at a time. Fix every [bracket] first.');
+      sm.forEach(function (m, i) { out.push('### ' + (i + 1) + '. ' + m.title + (m.tryOnly ? ' (may not work: do it by hand if not)' : '') + '\n```\n' + m.text + '\n```'); });
+    }
     return out.join('\n\n') + '\n';
   }
   function blueprintHTML() {
@@ -704,6 +721,69 @@
     if (state.ai && !$('aiMsg').innerHTML) $('aiMsg').innerHTML = '<span class="okmsg">AI wording is in use (added ' + new Date(state.ai.appliedAt || Date.now()).toLocaleString() + ').</span>';
   }
 
+
+  // ---------- step 8: @Shopify messages for ChatGPT ----------
+  function shopifyMessages() {
+    var bp = buildBlueprint(), s = state.store, out = [];
+    var storeName = or(s.name, 'Store name');
+    var cols = allCollections(), prods = realProducts();
+    if (!prods.length && !cols.length) return out;
+    out.push({ key: 'start', title: 'Start: tell ChatGPT what you\'re doing', why: 'Send this first so ChatGPT knows to make drafts and leave everything else alone.',
+      text: '@Shopify I\'m setting up my store "' + storeName + '". Over the next few messages I\'ll give you collections and products to add.\n\nPlease:\n- Create every product as a DRAFT (not active), so nothing goes live until I check it.\n- Only do what each message asks.\n- Don\'t change my payments, shipping, taxes, domain or theme.\n- If you can\'t do something, tell me and I\'ll do it by hand.' });
+    cols.forEach(function (c, i) {
+      var b = bp.collections[i];
+      out.push({ key: 'col:' + t(c.name).toLowerCase(), title: 'Collection: ' + t(c.name), why: 'Makes the collection so products can go in it.',
+        text: '@Shopify create a collection called "' + t(c.name) + '" with this description:\n\n' + (b ? b.text : '') });
+    });
+    prods.forEach(function (p, i) {
+      var b = bp.products[i];
+      out.push({ key: 'prod:' + t(p.name).toLowerCase(), title: 'Product: ' + t(p.name), why: 'Adds the product as a draft and puts it in its collection. Photos and sizes come later, by hand.',
+        text: '@Shopify create a DRAFT product with these details:\n\nTitle: ' + t(p.name) + '\nPrice: ' + (price(p.price) || '[your price]') +
+          (t(p.collection) ? '\nAdd it to the collection: "' + t(p.collection) + '"' : '\nCollection: [pick a collection]') +
+          '\n\nDescription:\n' + (b ? b.text : '') });
+    });
+    out.push({ key: 'check', title: 'Check: list what was added', why: 'Compare the list with your blueprint. Then check it again in your Shopify admin.',
+      text: '@Shopify list all my draft products with their price and which collection each one is in.' });
+    if (state.pages.about) {
+      var ab = bp.pages.filter(function (x) { return x.title === 'About us'; })[0];
+      if (ab) out.push({ key: 'try:about', tryOnly: true, title: 'Try: About us page', why: 'Shopify doesn\'t list pages as something the plugin does. If ChatGPT says it can\'t, add it by hand: Online Store → Pages.',
+        text: '@Shopify can you create a page called "About us" with the text below? If you can\'t make pages, just tell me.\n\n' + ab.text });
+    }
+    out.push({ key: 'live', title: 'Last: make products active (only when ready)', why: 'Only send this after you added real photos, checked prices and sizes, and set up payments and shipping in Shopify.',
+      text: '@Shopify set these draft products to active: ' + prods.map(function (p) { return '"' + t(p.name) + '"'; }).join(', ') + '.' });
+    return out;
+  }
+  var shopStore = [];
+  function renderShopify() {
+    var msgs = shopStore = shopifyMessages();
+    if (!state.sent || typeof state.sent !== 'object') state.sent = {};
+    if (!msgs.length) {
+      $('shopMsgs').innerHTML = '<p class="hint">Add at least one product or collection first (steps 2 and 3). Then your messages show up here.</p>';
+      $('shopProgress').textContent = '';
+    } else {
+      $('shopMsgs').innerHTML = msgs.map(function (m, i) {
+        var fill = /\[[^\]]+\]/.test(m.text), done = !!state.sent[m.key];
+        return '<div class="msg' + (done ? ' done' : '') + '"><div class="head"><b>' + (i + 1) + '. ' + esc(m.title) +
+          (fill ? '<span class="tag fill">Fill in first</span>' : '') + (m.tryOnly ? '<span class="tag try">May not work</span>' : '') + '</b>' +
+          '<span class="row"><label class="chk" style="margin:0"><input type="checkbox" data-sent="' + esc(m.key) + '"' + (done ? ' checked' : '') + '> Sent</label>' +
+          '<button class="btn sm" type="button" data-shopcopy="' + i + '">Copy</button></span></div>' +
+          '<div class="why">' + esc(m.why) + '</div><pre>' + esc(m.text) + '</pre></div>';
+      }).join('');
+      var n = msgs.filter(function (m) { return state.sent[m.key]; }).length;
+      $('shopProgress').textContent = n + ' of ' + msgs.length + ' sent';
+    }
+    var hand = [
+      'Product photos or mockups, and sizes/colors (variants) to match your supplier',
+      'Pages: About, Contact, FAQ (blueprint → Pages & policies) if @Shopify couldn\'t make them',
+      'Menus: Main menu and Footer menu (blueprint → Menus)',
+      'Policies: shipping, refund, privacy, terms (Settings → Policies)',
+      'Theme colors and homepage sections (blueprint → Homepage and Colors)',
+      'Payments, shipping rates and taxes in Settings',
+      'Test the store on your phone and computer before you make it public'
+    ];
+    $('shopByHand').innerHTML = hand.map(function (h) { return '<li><span class="ic warn">!</span><span>' + esc(h) + '</span></li>'; }).join('');
+  }
+
   // ---------- events ----------
   document.addEventListener('input', function (e) {
     var el = e.target;
@@ -734,6 +814,11 @@
       state.products[i].collection = el.value; save();
       var inp = $('p-c-' + i); if (inp) inp.value = el.value;
     }
+    if (el.hasAttribute('data-sent')) {
+      if (!state.sent || typeof state.sent !== 'object') state.sent = {};
+      if (el.checked) state.sent[el.getAttribute('data-sent')] = true; else delete state.sent[el.getAttribute('data-sent')];
+      save(); renderShopify(); return;
+    }
     if (el.hasAttribute('data-secon')) {
       var j = +el.getAttribute('data-secon'); state.sections[j].on = el.checked; save(); renderSections(); renderPreview();
     }
@@ -761,6 +846,7 @@
     }
     if (el.hasAttribute('data-bptab')) { bpTab = el.getAttribute('data-bptab'); renderBlueprint(); return; }
     if (el.hasAttribute('data-copy')) { var txt = copyStore[el.getAttribute('data-copy')]; if (txt != null) copyText(txt); return; }
+    if (el.hasAttribute('data-shopcopy')) { var m = shopStore[+el.getAttribute('data-shopcopy')]; if (m) copyText(m.text); return; }
   });
 
   $('addProd').onclick = function () {
@@ -777,6 +863,8 @@
   $('dlHtml').onclick = function () { download(fileBase() + '-blueprint.html', blueprintHTML(), 'text/html'); };
   $('copyAll').onclick = function () { copyText(blueprintMarkdown()); };
   $('copyPrompt').onclick = function () { copyText(aiPrompt()); };
+  $('shopCopyAll').onclick = function () { var ms = shopifyMessages(); if (ms.length) copyText(ms.map(function (m, i) { return '--- Message ' + (i + 1) + ': ' + m.title + ' ---\n' + m.text; }).join('\n\n')); };
+  $('shopReset').onclick = function () { state.sent = {}; save(); renderShopify(); toast('Ticks cleared.'); };
   $('aiApply').onclick = function () {
     try {
       var data = parseAI($('aiPaste').value);
@@ -823,5 +911,5 @@
   setSaveState(storageOK ? (state.updated ? 'Saved in this browser' : '') : 'Saving is off in this browser. Use "Download project file".');
 
   // test hooks (used by the automated tests; harmless for students)
-  window.BBYStore = { get state() { return state; }, parseAI: parseAI, blueprintMarkdown: blueprintMarkdown, buildBlueprint: buildBlueprint, aiPrompt: aiPrompt, ratio: ratio };
+  window.BBYStore = { get state() { return state; }, parseAI: parseAI, blueprintMarkdown: blueprintMarkdown, buildBlueprint: buildBlueprint, aiPrompt: aiPrompt, ratio: ratio, shopifyMessages: shopifyMessages };
 })();

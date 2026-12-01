@@ -117,6 +117,15 @@ ol.howto li{margin-bottom:6px}
   .split{display:block}
   #panel-6{display:block!important}
 }
+.msg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--field)}
+.msg.done{opacity:.6}
+.msg .head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.msg .head b{font-size:14px}
+.msg pre{white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0 0;max-height:220px;overflow:auto}
+.msg .why{font-size:13px;color:var(--muted);margin-top:4px}
+.tag.fill{background:#ffe2cc;color:#8a3a00}
+.tag.try{background:#e8e2ff;color:#3d2a8f}
+@media (prefers-color-scheme:dark){.tag.fill{background:#4a2a10;color:#ffc79c}.tag.try{background:#2b2452;color:#d3c9ff}}
 </style>
 </head>
 <body>
@@ -234,7 +243,7 @@ ol.howto li{margin-bottom:6px}
     <ul class="check" id="readyList"></ul>
     <div class="tabs2 noprint" id="bpTabs"></div>
     <div id="blueprint"></div>
-    <div class="navbtns"><button class="btn ghost" type="button" data-go="5">← Back</button><button class="btn ghost" type="button" data-go="7">Optional: improve the wording with AI →</button></div>
+    <div class="navbtns"><button class="btn ghost" type="button" data-go="5">← Back</button><span class="row"><button class="btn ghost" type="button" data-go="7">Optional: improve the wording with AI →</button><button class="btn ghost" type="button" data-go="8">Optional: send it to Shopify with ChatGPT →</button></span></div>
   </section>
 
   <!-- STEP 7 -->
@@ -260,6 +269,40 @@ ol.howto li{margin-bottom:6px}
     </div>
     <div id="aiMsg" style="margin-top:10px"></div>
     <div class="warnbox">AI can make things up. Read every line before you use it. Delete any claim that isn't true for your store, like made-up materials, shipping times, reviews or "best in the world" promises.</div>
+    <div class="navbtns"><button class="btn ghost" type="button" data-go="6">← Back to blueprint</button><button class="btn" type="button" data-go="8">Next: Send it to Shopify with ChatGPT →</button></div>
+  </section>
+
+  <!-- STEP 8 -->
+  <section class="card panel hide" id="panel-8">
+    <h2>8. Optional: Send it to Shopify with ChatGPT</h2>
+    <p class="hint">Shopify has an official plugin for ChatGPT. Once it's connected, you can type <b>@Shopify</b> in a chat and ask it to add things to your store. This step writes those messages for you from your blueprint. You copy each one into ChatGPT, one at a time.</p>
+    <div class="info"><b>What this can and can't do.</b> Shopify says the plugin can create a store, add products and make collections. It doesn't promise pages, menus, policies, payments or your theme, so plan to do those by hand from your blueprint. This tool never connects to Shopify or ChatGPT itself. You do the copying and pasting.</div>
+
+    <h3>Part A: Connect the Shopify plugin (one time)</h3>
+    <p class="small"><b>You need:</b> a ChatGPT account (the free plan connects to the plugin), and the Shopify store you're building. If you don't have a store yet, @Shopify can help you start one. Read the plan and trial terms Shopify shows you before you agree to anything.</p>
+    <ol class="howto">
+      <li>On a computer, open <a href="https://chatgpt.com/plugins/shopify" target="_blank" rel="noopener">chatgpt.com/plugins/shopify</a> and sign in to ChatGPT.</li>
+      <li>Click the button to add or connect the Shopify plugin.</li>
+      <li>Shopify asks which store to connect. <b>Pick only the store you're building for this blueprint.</b> Never connect a store that belongs to someone else, or a live store you don't want changed.</li>
+      <li>Approve the connection. Then start a <b>new chat</b> in ChatGPT.</li>
+    </ol>
+    <div class="warnbox">Before you send anything: fix every <b>[bracket]</b> in your messages below. Brackets mean "only you know this," like your real price or shipping time. A message with brackets in it is marked <b>Fill in first</b>.</div>
+
+    <h3>Part B: Send these messages, one at a time</h3>
+    <p class="small">Copy a message, paste it into your ChatGPT chat, press Enter and wait for the answer. If ChatGPT asks you to confirm a change, read it first, then say yes. Tick <b>Sent</b> as you go. Your ticks are saved.</p>
+    <div class="row noprint" style="margin-bottom:10px"><button class="btn ghost sm" type="button" id="shopCopyAll">Copy all (to save a copy, not to send at once)</button><button class="btn ghost sm" type="button" id="shopReset">Clear my ticks</button><span class="small" id="shopProgress"></span></div>
+    <div id="shopMsgs"></div>
+
+    <h3>Part C: Check your work in Shopify</h3>
+    <ol class="howto">
+      <li>Open your Shopify admin and go to <b>Products</b>. Each product you sent should be there with status <b>Draft</b>.</li>
+      <li>Open each one. Check the title, price and description. Add your real photos or mockups. If you sell sizes or colors, set up the variants to match your supplier.</li>
+      <li>Go to <b>Products → Collections</b> and check each collection has the right products.</li>
+      <li>If something is missing or wrong, fix it by hand in Shopify. You can also tell ChatGPT what's wrong. Paste the message again or correct it there.</li>
+    </ol>
+
+    <h3>Still do these by hand (use your blueprint)</h3>
+    <ul class="check" id="shopByHand"></ul>
     <div class="navbtns"><button class="btn ghost" type="button" data-go="6">← Back to blueprint</button></div>
   </section>
 </div>
